@@ -3,6 +3,15 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// 正式签名参数：优先环境变量（CI 注入 Secrets），其次 gradle 属性（本地 ~/.gradle/gradle.properties）
+fun signingValue(name: String): String? =
+    (System.getenv(name) ?: (project.findProperty(name) as String?))?.takeIf { it.isNotBlank() }
+
+val keystorePath = signingValue("LB_KEYSTORE_PATH")
+val keystorePassword = signingValue("LB_KEYSTORE_PASSWORD")
+val keyAlias = signingValue("LB_KEY_ALIAS")
+val keyPassword = signingValue("LB_KEY_PASSWORD")
+
 android {
     namespace = "com.linkbridge.app"
     compileSdk = 34
@@ -51,10 +60,32 @@ android {
         jvmTarget = "17"
     }
 
+    signingConfigs {
+        val path = keystorePath
+        val storePwd = keystorePassword
+        val alias = keyAlias
+        if (path != null && storePwd != null && alias != null) {
+            create("release") {
+                storeFile = file(path)
+                storePassword = storePwd
+                this.keyAlias = alias
+                this.keyPassword = keyPassword ?: storePwd
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            val releaseSigning = signingConfigs.findByName("release")
+            if (releaseSigning != null) {
+                signingConfig = releaseSigning
+            } else {
+                // 没有密钥时仍可本地出包，但只能用于自测
+                signingConfig = signingConfigs.getByName("debug")
+                logger.warn("未配置 LB_KEYSTORE_PATH/密码，release 包回退为 debug 签名")
+            }
         }
     }
 
