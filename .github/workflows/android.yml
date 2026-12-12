@@ -47,6 +47,24 @@ jobs:
             "ndk;26.1.10909125" \
             "cmake;3.22.1"
 
+      - name: 检查签名 Secrets
+        if: github.event_name != 'pull_request'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          missing=""
+          if [ -z "${KEYSTORE_BASE64:-}" ]; then missing="$missing ANDROID_KEYSTORE_BASE64"; fi
+          if [ -z "${STORE_PASSWORD:-}" ]; then missing="$missing ANDROID_KEYSTORE_PASSWORD"; fi
+          if [ -z "${KEY_ALIAS:-}" ]; then missing="$missing ANDROID_KEY_ALIAS"; fi
+          if [ -n "$missing" ]; then
+            echo "::error::缺少仓库 Secrets:$missing"
+            exit 1
+          fi
+          echo "签名参数齐全"
+
       - name: 还原签名密钥
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -78,7 +96,16 @@ jobs:
           set -euo pipefail
           apk=$(ls app/build/outputs/apk/release/*.apk | head -n1)
           echo "产物：$apk"
-          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$apk"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs "$apk" |
+            tee "$RUNNER_TEMP/certs.txt"
+          if grep -q "CN=Android Debug" "$RUNNER_TEMP/certs.txt"; then
+            if [ "${{ github.event_name }}" = "pull_request" ]; then
+              echo "::warning::PR 构建使用 debug 签名，不发布"
+            else
+              echo "::error::产物仍是 debug 签名，请检查签名 Secrets"
+              exit 1
+            fi
+          fi
 
       - name: 上传 APK
         uses: actions/upload-artifact@v4

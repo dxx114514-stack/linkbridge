@@ -64,7 +64,11 @@ android {
         val path = keystorePath
         val storePwd = keystorePassword
         val alias = keyAlias
-        if (path != null && storePwd != null && alias != null) {
+        if (path != null) {
+            check(storePwd != null && alias != null) {
+                "已提供 LB_KEYSTORE_PATH，但缺少 LB_KEYSTORE_PASSWORD 或 LB_KEY_ALIAS；" +
+                    "请检查签名 Secrets，避免误出 debug 签名的发布包"
+            }
             create("release") {
                 storeFile = file(path)
                 storePassword = storePwd
