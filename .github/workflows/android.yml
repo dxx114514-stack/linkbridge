@@ -34,12 +34,14 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: 准备 Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: 安装 NDK 与 CMake
         run: |
-          sdkmanager --install \
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKM=$(ls "$SDK_ROOT"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -n1)
+          echo "使用 $SDKM"
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" --install \
             "platforms;android-34" \
             "build-tools;34.0.0" \
             "ndk;26.1.10909125" \
