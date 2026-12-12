@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -107,10 +107,34 @@ jobs:
             fi
           fi
 
-      - name: 上传 APK
+      - name: 上传 APK 与 mapping
         uses: actions/upload-artifact@v4
         with:
           name: linkbridge-apk-${{ github.sha }}
-          path: android/app/build/outputs/apk/release/*.apk
+          path: |
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/mapping/release/mapping.txt
           if-no-files-found: error
           retention-days: 30
+
+      - name: 上传 mapping 到 Release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          version=$(grep -oP 'versionName\s*=\s*"\K[^"]+' android/app/build.gradle.kts | head -n1)
+          tag="v$version"
+          map="android/app/build/outputs/mapping/release/mapping.txt"
+          if [ ! -f "$map" ]; then
+            echo "::error::未生成 mapping.txt，请确认 release 已开启 minify"
+            exit 1
+          fi
+          cp "$map" "$RUNNER_TEMP/mapping-$version.txt"
+          echo "mapping: $(wc -c < "$RUNNER_TEMP/mapping-$version.txt") bytes"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$tag" "$RUNNER_TEMP/mapping-$version.txt" --clobber --repo "$GITHUB_REPOSITORY"
+            echo "已上传 mapping-$version.txt 到 $tag"
+          else
+            echo "::warning::Release $tag 不存在，跳过 mapping 上传"
+          fi
