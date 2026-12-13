@@ -194,6 +194,7 @@ if(LB_BUILD_GUI)
   add_executable(linkbridge-gui
     src/gui/gui_app.cpp
     src/gui/gui_controller.cpp
+    src/gui/gui_eula.cpp
     src/gui/gui_frame.cpp
     src/gui/gui_panels_basic.cpp
     src/gui/gui_panels_tools.cpp

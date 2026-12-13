@@ -72,6 +72,7 @@ import java.net.NetworkInterface
 class MainActivity : ComponentActivity() {
     private var accessibilityEnabled by mutableStateOf(false)
     private var refreshTick by mutableIntStateOf(0)
+    private var eulaAccepted by mutableStateOf(false)
     private var pendingSendTo: String? = null
 
     private val projectionLauncher =
@@ -129,6 +130,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        eulaAccepted = EulaPrefs.accepted(this)
         LinkBridgeEngine.init(applicationContext)
         // 新进程启动时把已保存的「总是允许」策略回填给原生层
         AutoAllowPrefs.applyAll(applicationContext)
@@ -150,17 +152,27 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MaterialTheme {
-                LinkBridgeScreen(
-                    accessibilityEnabled = accessibilityEnabled,
-                    refreshTick = refreshTick,
-                    onShareScreen = ::requestScreenShare,
-                    onOpenAccessibility = { InputBridge.openSettings(this) },
-                    onRefreshAccessibility = { accessibilityEnabled = InputBridge.isEnabled(this) },
-                    onPickFile = { id ->
-                        pendingSendTo = id
-                        pickFileLauncher.launch(arrayOf("*/*"))
-                    },
-                )
+                if (eulaAccepted) {
+                    LinkBridgeScreen(
+                        accessibilityEnabled = accessibilityEnabled,
+                        refreshTick = refreshTick,
+                        onShareScreen = ::requestScreenShare,
+                        onOpenAccessibility = { InputBridge.openSettings(this) },
+                        onRefreshAccessibility = { accessibilityEnabled = InputBridge.isEnabled(this) },
+                        onPickFile = { id ->
+                            pendingSendTo = id
+                            pickFileLauncher.launch(arrayOf("*/*"))
+                        },
+                    )
+                } else {
+                    EulaGate(
+                        onAgree = {
+                            EulaPrefs.accept(this@MainActivity)
+                            eulaAccepted = true
+                        },
+                        onDecline = { finish() },
+                    )
+                }
             }
         }
     }
@@ -170,7 +182,7 @@ class MainActivity : ComponentActivity() {
         accessibilityEnabled = InputBridge.isEnabled(this)
         refreshTick += 1
         // 剪贴板自动获取：回到前台时读取当前剪贴板，内容变化才推送
-        if (ClipboardAutoSync.isAutoEnabled(this) && LinkBridgeEngine.running.value) {
+        if (eulaAccepted && ClipboardAutoSync.isAutoEnabled(this) && LinkBridgeEngine.running.value) {
             ClipboardAutoSync.sync(this, force = false) { LinkBridgeEngine.setMessage(it) }
         }
     }

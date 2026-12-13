@@ -99,6 +99,16 @@ android {
     }
 }
 
+// EULA 全文以仓库根目录 EULA.md 为准，构建时复制进 assets，避免出现两份不一致的文本
+val eulaAssetsDir = layout.buildDirectory.dir("generated/eula").get().asFile
+val syncEulaAssets = tasks.register<Copy>("syncEulaAssets") {
+    from(rootProject.file("../EULA.md"))
+    into(eulaAssetsDir)
+}
+android.sourceSets.getByName("main").assets.srcDir(eulaAssetsDir)
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }
+    .configureEach { dependsOn(syncEulaAssets) }
+
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.activity:activity-compose:1.9.0")

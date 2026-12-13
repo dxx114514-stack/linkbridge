@@ -1,5 +1,6 @@
 // GUI 入口：wxApp 装配 Controller 与主窗口，并支持无头截图验证。
 #include "gui/gui_controller.h"
+#include "gui/gui_eula.h"
 #include "gui/gui_frame.h"
 #include "gui/gui_util.h"
 
@@ -186,6 +187,13 @@ bool GuiApp::OnInit() {
         return false;
     }
     if (opt.auto_accept) ctl_->set_auto_accept(true);
+
+    // 首次启动要求同意 EULA；截图/冒烟等自动化场景跳过，避免弹窗阻塞
+    const bool headless = !opt.screenshot.empty() || opt.exit_after_ms > 0 || opt.cycles > 1;
+    if (!headless && !lb::gui::eula_accepted(opt.data_dir)) {
+        if (!lb::gui::show_eula_dialog()) return false;
+        lb::gui::mark_eula_accepted(opt.data_dir);
+    }
 
     frame_ = new lb::gui::MainFrame(*ctl_);
     frame_->Show();

@@ -46,6 +46,7 @@ jobs:
           cp "$src/linkbridge" "dist/${name}/"
           if [ -f "$src/linkbridge-gui" ]; then cp "$src/linkbridge-gui" "dist/${name}/"; fi
           cp README.md "dist/${name}/"
+          cp EULA.md "dist/${name}/"
           cat > "dist/${name}/使用说明.txt" <<EOF
           LinkBridge 连桥 ${version}（Linux x86_64）
 
@@ -64,6 +65,7 @@ jobs:
             若提示找不到共享库，安装后即可；只用命令行则无需该依赖。
 
           三、依赖与说明
+            - 首次启动图形界面会要求阅读并同意 EULA.md（同一数据目录只需同意一次）。
             - 构建环境 Ubuntu 24.04，glibc 2.39 及以上；依赖 libssl3。
             - 首次运行会在 ~/.local/share/LinkBridge（或 XDG 数据目录）生成配置与身份。
             - 请勿同时运行 GUI 与 daemon（两者都会监听 45710-45717）。
