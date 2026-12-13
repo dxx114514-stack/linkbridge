@@ -167,3 +167,8 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - 传输采用 AEAD 加密并带序号防重放；密钥由 HKDF-SHA256 派生
 - 权限按设备独立存储（位掩码），变更即时生效并写入审计日志（`linkbridge perms log`）
 - 所有能力仅在同局域网、已配对设备之间可用，不依赖云端
+
+## 许可证
+
+- 源代码：[MIT License](LICENSE)，Copyright (c) 2026 dxx
+- 官方安装包的使用另受 [最终用户许可协议（EULA）](EULA.md) 约束；两者冲突时，源代码使用以 MIT 为准
