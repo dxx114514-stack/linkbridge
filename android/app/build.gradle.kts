@@ -1,3 +1,5 @@
+import java.io.File
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -100,13 +102,31 @@ android {
 }
 
 // EULA 全文以仓库根目录 EULA.md 为准，构建时复制进 assets，避免出现两份不一致的文本
-val eulaAssetsDir = layout.buildDirectory.dir("generated/eula")
-val syncEulaAssets = tasks.register<Copy>("syncEulaAssets") {
-    from(rootProject.file("../EULA.md"))
-    into(eulaAssetsDir)
+abstract class SyncEulaAssets : DefaultTask() {
+    @get:InputFile
+    abstract val source: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun run() {
+        val out = outputDir.get().asFile
+        out.mkdirs()
+        source.get().asFile.copyTo(File(out, "EULA.md"), overwrite = true)
+    }
 }
-// 传入 TaskProvider 而不是目录路径，Gradle 会自动为 mergeAssets、lint 等消费者补上依赖
-android.sourceSets.getByName("main").assets.srcDir(syncEulaAssets)
+
+val syncEulaAssets = tasks.register<SyncEulaAssets>("syncEulaAssets") {
+    source.set(rootProject.file("../EULA.md"))
+}
+
+// 交给 AGP 注册为「生成的 assets 目录」，mergeAssets、lint 等消费者会自动依赖该任务
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(syncEulaAssets) { it.outputDir }
+    }
+}
 
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
