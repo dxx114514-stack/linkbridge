@@ -4,7 +4,7 @@
 
 namespace lb::gui {
 
-constexpr int kEulaVersion = 1;
+constexpr int kEulaVersion = 2;
 
 // 是否已接受当前版本的协议；data_dir 为空时使用默认数据目录
 bool eula_accepted(const std::string& data_dir);

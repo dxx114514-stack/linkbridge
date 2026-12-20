@@ -101,10 +101,10 @@ android {
     }
 }
 
-// EULA 全文以仓库根目录 EULA.md 为准，构建时复制进 assets，避免出现两份不一致的文本
-abstract class SyncEulaAssets : DefaultTask() {
-    @get:InputFile
-    abstract val source: RegularFileProperty
+// 许可文件以仓库根目录为准，构建时复制进 assets，避免出现两份不一致的文本
+abstract class SyncLegalAssets : DefaultTask() {
+    @get:InputFiles
+    abstract val sources: ConfigurableFileCollection
 
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
@@ -112,19 +112,32 @@ abstract class SyncEulaAssets : DefaultTask() {
     @TaskAction
     fun run() {
         val out = outputDir.get().asFile
+        out.deleteRecursively()
         out.mkdirs()
-        source.get().asFile.copyTo(File(out, "EULA.md"), overwrite = true)
+        this.sources.files.forEach { file ->
+            val target = File(out, file.name)
+            if (file.isDirectory) {
+                file.copyRecursively(target, overwrite = true)
+            } else {
+                file.copyTo(target, overwrite = true)
+            }
+        }
     }
 }
 
-val syncEulaAssets = tasks.register<SyncEulaAssets>("syncEulaAssets") {
-    source.set(rootProject.file("../EULA.md"))
+val syncLegalAssets = tasks.register<SyncLegalAssets>("syncLegalAssets") {
+    sources.from(
+        rootProject.file("../EULA.md"),
+        rootProject.file("../LICENSE"),
+        rootProject.file("../THIRD-PARTY-NOTICES.md"),
+        rootProject.file("../licenses"),
+    )
 }
 
 // 交给 AGP 注册为「生成的 assets 目录」，mergeAssets、lint 等消费者会自动依赖该任务
 androidComponents {
     onVariants { variant ->
-        variant.sources.assets?.addGeneratedSourceDirectory(syncEulaAssets) { it.outputDir }
+        variant.sources.assets?.addGeneratedSourceDirectory(syncLegalAssets) { it.outputDir }
     }
 }
 

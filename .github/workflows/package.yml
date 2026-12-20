@@ -47,6 +47,9 @@ jobs:
           if [ -f "$src/linkbridge-gui" ]; then cp "$src/linkbridge-gui" "dist/${name}/"; fi
           cp README.md "dist/${name}/"
           cp EULA.md "dist/${name}/"
+          cp LICENSE "dist/${name}/"
+          cp THIRD-PARTY-NOTICES.md "dist/${name}/"
+          cp -r licenses "dist/${name}/"
           cat > "dist/${name}/使用说明.txt" <<EOF
           LinkBridge 连桥 ${version}（Linux x86_64）
 
@@ -66,6 +69,8 @@ jobs:
 
           三、依赖与说明
             - 首次启动图形界面会要求阅读并同意 EULA.md（同一数据目录只需同意一次）。
+            - 许可信息：本项目代码为 MIT（LICENSE），第三方组件清单见 THIRD-PARTY-NOTICES.md，
+              各组件的许可全文在 licenses/ 目录。
             - 构建环境 Ubuntu 24.04，glibc 2.39 及以上；依赖 libssl3。
             - 首次运行会在 ~/.local/share/LinkBridge（或 XDG 数据目录）生成配置与身份。
             - 请勿同时运行 GUI 与 daemon（两者都会监听 45710-45717）。

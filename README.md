@@ -172,3 +172,4 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 - 源代码：[MIT License](LICENSE)，Copyright (c) 2026 dxx
 - 官方安装包的使用另受 [最终用户许可协议（EULA）](EULA.md) 约束；两者冲突时，源代码使用以 MIT 为准
+- 第三方组件（wxWidgets、MinGW 运行时、AndroidX/Compose/Kotlin 等）的清单与许可证见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)，许可全文在 [licenses/](licenses/) 目录

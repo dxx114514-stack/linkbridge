@@ -28,7 +28,7 @@ object EulaPrefs {
     private const val PREFS = "eula"
     private const val KEY_VERSION = "accepted_version"
 
-    const val VERSION = 1
+    const val VERSION = 2
 
     fun accepted(context: Context): Boolean =
         prefs(context).getInt(KEY_VERSION, 0) >= VERSION
