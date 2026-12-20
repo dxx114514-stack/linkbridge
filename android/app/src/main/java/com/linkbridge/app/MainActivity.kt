@@ -130,7 +130,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        eulaAccepted = EulaPrefs.accepted(this)
+        eulaAccepted = !BuildConfig.EULA_GATE || EulaPrefs.accepted(this)
         LinkBridgeEngine.init(applicationContext)
         // 新进程启动时把已保存的「总是允许」策略回填给原生层
         AutoAllowPrefs.applyAll(applicationContext)

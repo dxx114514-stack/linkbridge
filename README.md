@@ -135,11 +135,11 @@ linkbridge notify status
 
 ## Android 构建与安装
 
-环境：Android SDK（compileSdk 34）、NDK、CMake、Gradle（项目未包含 wrapper，可用本机 Gradle 9.x）。
+环境：Android SDK（compileSdk 34）、NDK 26.1.10909125、CMake 3.22.1、JDK 17；仓库自带 Gradle wrapper（8.9）。
 
 ```bash
 cd android
-gradle :app:assembleDebug
+./gradlew :app:assembleDebug
 # 产物: android/app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
@@ -149,6 +149,18 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - 悬浮球：单击打开功能轮盘（同步剪贴板 / 打开连桥 / 停止或启动服务 / 隐藏悬浮球），双击直达「读取剪贴板 → 同步 → 退出」快捷流程
 - 剪贴板自动获取：App 回到前台时读取当前剪贴板，内容变化才推送（Android 10+ 限制后台读取剪贴板）
 - Android 私钥保存在 Android Keystore；Windows 使用 CNG/DPAPI；Linux 使用系统密钥存储
+
+### F-Droid
+
+- 源码构建（与官方包的唯一差别是首次启动不弹 EULA，因为 EULA 只约束官方二进制）：
+  ```bash
+  cd android
+  ./gradlew :app:assembleRelease -PlbEulaGate=false
+  # 产物: app/build/outputs/apk/release/app-release-unsigned.apk（未配置密钥时不签名）
+  ```
+- 应用商店文案：`fastlane/metadata/android/{en-US,zh-CN}/`（标题、简介、完整描述、更新日志）
+- 提交用元数据草稿：[fdroid/com.linkbridge.app.yml](fdroid/com.linkbridge.app.yml)，需提交到 [fdroiddata](https://gitlab.com/fdroid/fdroiddata) 的 `metadata/com.linkbridge.app.yml`
+- 发布新版本时：递增 `versionCode`/`versionName` → 打 tag（tag 必须包含 wrapper 与本文所列配置）→ 更新元数据中的 `commit`/`CurrentVersion`
 
 ## CI 与发布
 

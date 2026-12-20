@@ -1,0 +1,4 @@
+* First public release: pairing, file transfer, clipboard sync, notification mirroring and screen streaming over the LAN.
+* Per-device permissions with "always allow" switches and a local audit log.
+* Floating ball quick panel, Shizuku-assisted input and a real-time screen stream.
+* Ships the MIT license and third-party license notices.

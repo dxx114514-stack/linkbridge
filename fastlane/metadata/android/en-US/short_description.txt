@@ -1,0 +1,1 @@
+LAN-only file, clipboard, notification and screen bridge for paired devices.

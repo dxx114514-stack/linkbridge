@@ -1,0 +1,33 @@
+# F-Droid 元数据草稿：提交到 https://gitlab.com/fdroid/fdroiddata 的 metadata/com.linkbridge.app.yml
+# 说明：
+#   1. commit 必须是包含 android/gradlew、android/gradle/wrapper 与 -PlbEulaGate 支持的 tag；
+#      v0.3.0 旧 tag 不含这些文件，请用下一个发布 tag，并让 versionName/versionCode 与 build.gradle.kts 一致；
+#   2. F-Droid 用自身密钥签名，仓库内不提供签名配置（未配置密钥时 release 产物为 unsigned）；
+#   3. AutoUpdateMode/UpdateCheckMode 依赖 tag，发版后同步更新 CurrentVersion/CurrentVersionCode。
+Categories:
+  - Connectivity
+License: MIT
+AuthorName: dxx
+SourceCode: https://github.com/dxx114514-stack/linkbridge
+IssueTracker: https://github.com/dxx114514-stack/linkbridge/issues
+Changelog: https://github.com/dxx114514-stack/linkbridge/releases
+
+AutoName: LinkBridge
+
+RepoType: git
+Repo: https://github.com/dxx114514-stack/linkbridge.git
+
+Builds:
+  - versionName: 0.4.0
+    versionCode: 4
+    commit: v0.4.0
+    subdir: android
+    gradle:
+      - -PlbEulaGate=false
+    ndk: 26.1.10909125
+    output: app/build/outputs/apk/release/app-release-unsigned.apk
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.4.0
+CurrentVersionCode: 4

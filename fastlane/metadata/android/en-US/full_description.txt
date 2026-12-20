@@ -1,0 +1,21 @@
+LinkBridge connects your own devices over the local network (Wi-Fi) and lets them cooperate without any cloud service.
+
+Features:
+* Pair once with a 6-digit code and a fingerprint check, then stay trusted.
+* Send files and folders between phone and computer in both directions.
+* Sync the clipboard so text copied on one device is available on the other.
+* Mirror notifications from the phone to the computer.
+* View or control a paired device's screen (read-only streaming by default, input requires explicit permission).
+* Floating ball shortcut panel for the actions you use most.
+* Fine-grained per-device permissions plus "always allow" switches; every change is written to a local audit log.
+
+Privacy:
+* Point-to-point connections inside your own LAN. No relay server, no telemetry, no analytics.
+* Pairing keys and device identities stay on your devices.
+* All transfers are encrypted with a negotiated key (AEAD) and protected against replay.
+
+Requirements:
+* Android 8.0 or newer.
+* Both devices on the same local network.
+
+LinkBridge is free software (MIT). There is no account, no subscription and no advertising.

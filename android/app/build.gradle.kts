@@ -17,6 +17,11 @@ val keyPassword = signingValue("LB_KEY_PASSWORD")
 android {
     namespace = "com.linkbridge.app"
     compileSdk = 34
+    // 显式固定 NDK 版本：F-Droid 构建元数据需要与之一致
+    ndkVersion = "26.1.10909125"
+
+    // 官方安装包在首次启动时展示 EULA；F-Droid 等源码分发渠道以 -PlbEulaGate=false 关闭
+    val eulaGate = (project.findProperty("lbEulaGate") as String? ?: "true").toBoolean()
 
     defaultConfig {
         applicationId = "com.linkbridge.app"
@@ -24,6 +29,8 @@ android {
         targetSdk = 34
         versionCode = 3
         versionName = "0.3.0"
+
+        buildConfigField("boolean", "EULA_GATE", eulaGate.toString())
 
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
@@ -47,6 +54,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     composeOptions {
@@ -69,7 +77,7 @@ android {
         if (path != null) {
             check(storePwd != null && alias != null) {
                 "已提供 LB_KEYSTORE_PATH，但缺少 LB_KEYSTORE_PASSWORD 或 LB_KEY_ALIAS；" +
-                    "请检查签名 Secrets，避免误出 debug 签名的发布包"
+                    "请检查签名 Secrets，避免产出未签名或错误签名的发布包"
             }
             create("release") {
                 storeFile = file(path)
@@ -85,14 +93,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            val releaseSigning = signingConfigs.findByName("release")
-            if (releaseSigning != null) {
-                signingConfig = releaseSigning
-            } else {
-                // 没有密钥时仍可本地出包，但只能用于自测
-                signingConfig = signingConfigs.getByName("debug")
-                logger.warn("未配置 LB_KEYSTORE_PATH/密码，release 包回退为 debug 签名")
-            }
+            // 未配置密钥时保持未签名：F-Droid 等第三方构建由各自密钥签名，本地自测请用 debug 变体
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
 
